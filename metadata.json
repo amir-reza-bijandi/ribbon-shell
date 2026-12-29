@@ -1,9 +1,8 @@
 {
-  "uuid": "paperwm@paperwm.github.com",
-  "name": "PaperWM",
-  "description": "Tiling window manager with a twist",
-  "url": "https://github.com/paperwm/PaperWM",
-  "settings-schema": "org.gnome.shell.extensions.paperwm",
-  "shell-version": [ "45", "46", "47", "48", "49", "50", "51" ],
-  "version-name": "51.0.0"
+  "uuid": "ribbonwm@arb",
+  "name": "RibbonWM",
+  "description": "Scrollable tiling window manager with a vertical sidebar panel and a map of every workspace. A fork of PaperWM.",
+  "shell-version": ["50"],
+  "settings-schema": "org.gnome.shell.extensions.ribbonwm",
+  "url": "https://github.com/amir-reza-bijandi/gnome-ribbonwm"
 }

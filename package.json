@@ -1,0 +1,48 @@
+{
+  "name": "ribbonwm",
+  "version": "0.1.0",
+  "description": "Scrollable tiling for GNOME Shell with a vertical sidebar panel and workspace map. A fork of PaperWM.",
+  "license": "GPL-3.0-or-later",
+  "author": "Amir Reza Bijandi",
+  "homepage": "https://github.com/amir-reza-bijandi/gnome-ribbonwm#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/amir-reza-bijandi/gnome-ribbonwm.git"
+  },
+  "bugs": {
+    "url": "https://github.com/amir-reza-bijandi/gnome-ribbonwm/issues"
+  },
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "build": "node build.mjs",
+    "typecheck": "tsc --noEmit && tsc --noEmit -p tests",
+    "lint": "eslint .",
+    "format": "prettier --write .",
+    "format:check": "prettier --check .",
+    "test": "vitest run",
+    "schemas": "glib-compile-schemas schemas/",
+    "dev:session": "bash scripts/dev-session.sh",
+    "install-ext": "bash scripts/install.sh",
+    "prepare": "lefthook install"
+  },
+  "devDependencies": {
+    "@commitlint/cli": "^19.8.0",
+    "@commitlint/config-conventional": "^19.8.0",
+    "@eslint/js": "^9.24.0",
+    "@girs/adw-1": "^5.6.0",
+    "@girs/clutter-18": "4.9.0",
+    "@girs/gnome-shell": "^50.0.4",
+    "@girs/gtk-4.0": "^5.6.0",
+    "@girs/meta-18": "4.9.0",
+    "@types/node": "^22.20.8",
+    "esbuild": "^0.25.2",
+    "eslint": "^9.24.0",
+    "eslint-config-prettier": "^10.1.2",
+    "lefthook": "^1.11.12",
+    "prettier": "^3.5.3",
+    "typescript": "^5.8.3",
+    "typescript-eslint": "^8.29.1",
+    "vitest": "^3.1.1"
+  }
+}

@@ -10,9 +10,9 @@ import * as Keybindings from './keybindings.js';
  */
 
 export function enable() {
-    // Runs when extension is enabled
+  // Runs when extension is enabled
 }
 
 export function disable() {
-    // Runs when extension is disabled
+  // Runs when extension is disabled
 }

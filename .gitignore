@@ -1,13 +1,8 @@
-.config
-TAGS
-
-# any generated extension zip
-paperwm@paperwm.github.com.zip
-
-# eslint support files
 node_modules/
-package.json
-package-lock.json
-
-# generated disk image for test VM
-nixos.qcow2
+dist/
+schemas/gschemas.compiled
+.DS_Store
+.superpowers/
+docs/superpowers/
+.agents/
+skills-lock.json

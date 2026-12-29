@@ -1,0 +1,9 @@
+dist/
+node_modules/
+docs/
+.superpowers/
+.agents/
+pnpm-lock.yaml
+skills-lock.json
+schemas/gschemas.compiled
+LICENSE
