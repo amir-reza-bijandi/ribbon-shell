@@ -11,6 +11,8 @@ export const COLLAPSED_WIDTH = 56;
 const GAP = 6;
 const HOT_CORNER_SIZE = 32;
 const TRAY_LINE_HEIGHT = 28;
+/** The tray's width less the padding of a panel button. */
+const INDICATOR_ROW_WIDTH = 128;
 
 interface BoxPointer {
   _userArrowSide: St.Side;
@@ -49,6 +51,24 @@ export interface Cards {
  */
 const TrayLayout = GObject.registerClass(
   class RibbonShellTrayLayout extends Clutter.BoxLayout {
+    /** Shortest a line may be, in logical pixels. */
+    declare lineHeight: number;
+    /**
+     * Widest a line may be, in logical pixels; 0 takes the allocated width.
+     * Panel buttons are measured without a width, so rows inside them need it.
+     */
+    declare maxWidth: number;
+
+    override vfunc_get_preferred_width(
+      container: Clutter.Actor,
+      forHeight: number,
+    ): [number, number] {
+      if (!this.maxWidth) return super.vfunc_get_preferred_width(container, forHeight);
+      const { lines } = this.wrap(container as St.Widget, -1);
+      const width = Math.max(0, ...lines.map((line) => line.width));
+      return [width, width];
+    }
+
     override vfunc_get_preferred_height(
       container: Clutter.Actor,
       forWidth: number,
@@ -77,16 +97,18 @@ const TrayLayout = GObject.registerClass(
       const gap = container.get_theme_node().get_length('spacing');
       // Buttons report their icon's height; a pill that short renders as a stripe.
       const scale = St.ThemeContext.get_for_stage(global.stage).scale_factor;
-      const minHeight = TRAY_LINE_HEIGHT * scale;
+      const minHeight = this.lineHeight * scale;
+      const allocated = forWidth < 0 ? Infinity : forWidth;
+      const limit = this.maxWidth ? Math.min(allocated, this.maxWidth * scale) : allocated;
       const lines: { width: number; height: number; children: [Clutter.Actor, number][] }[] = [];
       for (const child of container.get_children()) {
         if (!child.visible) continue;
         const natural = child.get_preferred_width(-1)[1];
         if (natural === 0) continue;
-        const width = forWidth < 0 ? natural : Math.min(natural, forWidth);
+        const width = Math.min(natural, limit);
         const height = Math.max(minHeight, child.get_preferred_height(width)[1]);
         const line = lines.at(-1);
-        if (line && (forWidth < 0 || line.width + gap + width <= forWidth)) {
+        if (line && line.width + gap + width <= limit) {
           line.width += gap + width;
           line.height = Math.max(line.height, height);
           line.children.push([child, width]);
@@ -105,7 +127,7 @@ export class VerticalPanel {
   private readonly layout = Main.layoutManager as unknown as LayoutInternals;
   private readonly injections = new InjectionManager();
   private readonly orientations = new Map<St.BoxLayout, Clutter.Orientation>();
-  private readonly stockLayouts = new Map<St.BoxLayout, Clutter.LayoutManager>();
+  private readonly wrapped = new Map<St.BoxLayout, Clutter.LayoutManager>();
   private cards: Cards | null = null;
   private width = EXPANDED_WIDTH;
   private collapsed = false;
@@ -155,7 +177,6 @@ export class VerticalPanel {
     St.ThemeContext.get_for_stage(global.stage).connectObject('notify::scale-factor', resize, this);
 
     for (const box of this.boxes()) {
-      this.stockLayouts.set(box, box.layout_manager as Clutter.LayoutManager);
       this.remember(box);
       box.orientation = Clutter.Orientation.VERTICAL;
       box.connectObject('child-added', () => this.adoptIndicators(), this);
@@ -176,8 +197,7 @@ export class VerticalPanel {
       this.setMenuSide(indicator, St.Side.TOP);
     });
 
-    this.setTray(false);
-    this.stockLayouts.clear();
+    this.unwrapAll();
     this.restoreOrientations();
     for (const card of this.cardList()) this.panel.remove_child(card);
     this.cards = null;
@@ -199,16 +219,33 @@ export class VerticalPanel {
     else this.panel.remove_style_class_name('ribbon-shell-collapsed');
 
     // Expanded: indicators wrap like a tray. Collapsed: one column.
-    this.setTray(!collapsed);
+    // Orientations are restored while the stock layouts are still in place.
+    this.unwrapAll();
+    this.restoreOrientations(this.boxes());
+    if (!collapsed) {
+      this.wrap(this.panel._leftBox, TRAY_LINE_HEIGHT, 0);
+      this.wrap(this.panel._rightBox, TRAY_LINE_HEIGHT, 0);
+    }
     this.adoptIndicators();
     this.resize();
   }
 
-  private setTray(wrap: boolean) {
-    for (const box of [this.panel._leftBox, this.panel._rightBox]) {
-      const layout = wrap ? new TrayLayout() : this.stockLayouts.get(box);
+  private wrap(box: St.BoxLayout, lineHeight: number, maxWidth: number) {
+    if (this.wrapped.has(box)) return;
+    this.wrapped.set(box, box.layout_manager as Clutter.LayoutManager);
+    box.connectObject('destroy', () => this.wrapped.delete(box), this.wrapped);
+    const tray = new TrayLayout();
+    tray.lineHeight = lineHeight;
+    tray.maxWidth = maxWidth;
+    box.layout_manager = tray;
+  }
+
+  private unwrapAll() {
+    for (const [box, layout] of this.wrapped) {
+      box.disconnectObject(this.wrapped);
       box.layout_manager = layout as Clutter.BoxLayout;
     }
+    this.wrapped.clear();
   }
 
   private boxes() {
@@ -314,7 +351,21 @@ export class VerticalPanel {
       );
       this.setMenuSide(indicator, St.Side.LEFT);
       if (this.collapsed) this.stack(indicator);
+      else this.wrapContents(indicator);
     });
+  }
+
+  /** Wraps rows such as the quick settings icons, which are wider than the Sidebar. */
+  private wrapContents(indicator: Indicator) {
+    for (const child of indicator.get_children()) {
+      if (
+        child instanceof St.BoxLayout &&
+        child.orientation === Clutter.Orientation.HORIZONTAL &&
+        !child.has_style_class_name('ribbon-shell-clock')
+      ) {
+        this.wrap(child, 0, INDICATOR_ROW_WIDTH);
+      }
+    }
   }
 
   private stack(actor: Clutter.Actor) {
