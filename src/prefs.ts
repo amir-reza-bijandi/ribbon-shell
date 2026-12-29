@@ -26,7 +26,9 @@ export default class RibbonShellPrefs extends ExtensionPreferences {
 
     let selectedWorkspace = null;
     try {
-      const tempFile = Gio.File.new_for_path(GLib.get_tmp_dir()).get_child('paperwm.workspace');
+      const tempFile = Gio.File.new_for_path(GLib.get_tmp_dir()).get_child(
+        'ribbon-shell.workspace',
+      );
       const [, contents] = tempFile.load_contents(null);
       const decoder = new TextDecoder('utf-8');
       const contentsString = decoder.decode(contents);
@@ -521,7 +523,6 @@ class SettingsWidget {
     intValueChanged('overview_min_windows_per_row_spin', 'overview-min-windows-per-row');
     booleanStateChanged('show-focus-mode-icon');
     booleanStateChanged('show-open-position-icon');
-    booleanStateChanged('disable-topbar-styling', true);
     // disabled since opposite of gnome-pill
     // booleanSetState('show-workspace-indicator');
     percentValueChanged('maximize-width-percent', 'maximize-width-percent');

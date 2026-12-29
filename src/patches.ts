@@ -153,7 +153,9 @@ export function registerOverrideProp(
   // check if prop exists
   const exists = (obj as Record<string, unknown>)?.[name];
   if (!exists && warn) {
-    console.warn(`#PaperWM: attempt to override prop for '${name}' failed: is null or undefined`);
+    console.warn(
+      `#Ribbon Shell: attempt to override prop for '${name}' failed: is null or undefined`,
+    );
   }
 
   const saved = getSavedProp(obj, name) ?? (obj as Record<string, unknown>)[name];

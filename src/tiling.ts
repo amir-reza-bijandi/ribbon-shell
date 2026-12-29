@@ -93,6 +93,7 @@ const borderWidth = 8;
 
 // Mutter prevints windows from being placed further off the screen than 75 pixels.
 export const stack_margin = 75;
+const POSITION_BAR_HEIGHT = 4;
 
 // Some features use this to determine if to sizes is considered equal. ie. `abs(w1 - w2) < sizeSlack`
 const sizeSlack = 30;
@@ -526,7 +527,7 @@ export class Space extends Array<Meta.Window[]> {
     this._populated = true;
 
     // init window position bar and space topbar elements
-    this.windowPositionBarBackdrop.height = Topbar.panelBox.height;
+    this.windowPositionBarBackdrop.height = POSITION_BAR_HEIGHT;
     this.setSpaceTopbarElementsVisible();
 
     // restore focus mode (or fallback to default)
@@ -677,10 +678,17 @@ export class Space extends Array<Meta.Window[]> {
    */
   workArea(): WorkArea {
     const workArea = Main.layoutManager.getWorkAreaForMonitor(this.monitor.index);
+    let x = workArea.x - this.monitor.x;
+    let width = workArea.width;
+    // A hidden Sidebar keeps its strut, so give its width back here.
+    if (this.hasTopBar && !this.showTopBar) {
+      x -= Topbar.panelBox.width;
+      width += Topbar.panelBox.width;
+    }
     return {
-      x: workArea.x - this.monitor.x,
+      x,
       y: workArea.y - this.monitor.y + Settings.prefs.vertical_margin,
-      width: workArea.width,
+      width,
       height:
         workArea.height - Settings.prefs.vertical_margin - Settings.prefs.vertical_margin_bottom,
     };
@@ -863,33 +871,12 @@ export class Space extends Array<Meta.Window[]> {
      * If current window is fullscreened, then treat workarea as fullscreen (y = 0).
      * This a "flash of topbar spacing") before consecutive layout call resolves.
      */
-    const panelBoxHeight = Topbar.panelBox.height;
-    const primaryMonitor = Main.layoutManager.primaryMonitor;
-    switch (true) {
-      case this.selectedWindow?.fullscreen:
-        workArea.y = 0;
-        this.setSpaceTopbarElementsVisible(false);
-        break;
-      case this.monitor === primaryMonitor: {
-        if (!this.showTopBar) {
-          // remove panelbox height
-          workArea.y -= panelBoxHeight;
-          workArea.height += panelBoxHeight;
-
-          if (this.showPositionBar) {
-            // add panelbox height if need to show window position bar
-            workArea.y += panelBoxHeight;
-            workArea.height -= panelBoxHeight;
-          }
-        }
-        break;
-      }
-      default:
-        if (this.showPositionBar) {
-          workArea.y += panelBoxHeight;
-          workArea.height -= panelBoxHeight;
-        }
-        break;
+    if (this.selectedWindow?.fullscreen) {
+      workArea.y = 0;
+      this.setSpaceTopbarElementsVisible(false);
+    } else if (this.showPositionBar) {
+      workArea.y += POSITION_BAR_HEIGHT;
+      workArea.height -= POSITION_BAR_HEIGHT;
     }
 
     const availableHeight = workArea.height;
@@ -1818,7 +1805,6 @@ export class Space extends Array<Meta.Window[]> {
 
   updateShowPositionBar() {
     this.showPositionBar = this._getShowPositionBar();
-    Topbar.fixStyle();
   }
 
   showPositionBarChanged() {
@@ -2031,15 +2017,16 @@ border-radius: ${borderWidth}px;
       this.windowPositionBar.show();
     }
 
-    const width = this.monitor.width;
+    const { x, width } = this.workArea();
+    this.windowPositionBarBackdrop.x = x;
     this.windowPositionBarBackdrop.width = width;
     const segments = width / cols;
     this.windowPositionBar.width = segments;
-    this.windowPositionBar.height = Topbar.panelBox.height;
+    this.windowPositionBar.height = POSITION_BAR_HEIGHT;
 
     // index of currently selected window
     const windex = this.indexOf(this.selectedWindow);
-    this.windowPositionBar.x = windex * segments;
+    this.windowPositionBar.x = x + windex * segments;
   }
 
   /**
@@ -2072,10 +2059,6 @@ border-radius: ${borderWidth}px;
       setVisible(false);
       this.enableWindowPositionBar(false);
       return;
-    }
-
-    if (this.hasTopBar && inPreview) {
-      Topbar.setTransparentStyle();
     }
 
     // if on different monitor then override to show elements
@@ -3186,7 +3169,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
 
       const selected = space.selectedWindow;
       if (selected && selected.fullscreen && space !== toSpace) {
-        selected.clone.y = Main.panel.height + Settings.prefs.vertical_margin;
+        selected.clone.y = Settings.prefs.vertical_margin;
       }
     });
   }
@@ -3207,7 +3190,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     const selected = this.selectedSpace.selectedWindow;
     if (selected && selected.fullscreen) {
       Easer.addEase(selected.clone, {
-        y: Main.panel.height + Settings.prefs.vertical_margin,
+        y: Settings.prefs.vertical_margin,
         time: Settings.prefs.animation_time,
       });
     }
@@ -3366,7 +3349,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
       child !== sibling && cloneParent.set_child_below_sibling(child, sibling);
       const selected = space.selectedWindow;
       if (selected && selected.fullscreen) {
-        selected.clone.y = Main.panel.height + Settings.prefs.vertical_margin;
+        selected.clone.y = Settings.prefs.vertical_margin;
       }
     });
 
@@ -3376,7 +3359,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     const selected = space.selectedWindow;
     if (selected && selected.fullscreen) {
       Easer.addEase(selected.clone, {
-        y: Main.panel.height + Settings.prefs.vertical_margin,
+        y: Settings.prefs.vertical_margin,
         time: Settings.prefs.animation_time,
       });
     }
@@ -3464,14 +3447,6 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     inPreview = PreviewMode.NONE;
 
     Topbar.updateWorkspaceIndicator(to.index);
-    if (to.hasTopBar) {
-      if (to.showPositionBar) {
-        Topbar.setNoBackgroundStyle();
-      } else {
-        Topbar.setTransparentStyle();
-      }
-    }
-
     this.selectedSpace = to;
     to.show();
     const selected = to.selectedWindow;

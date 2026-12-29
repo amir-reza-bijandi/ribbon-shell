@@ -17,6 +17,7 @@ import {
   Workspace,
   Tiling,
   Topbar,
+  Sidebar,
   Patches,
   App,
   Grab,
@@ -47,7 +48,9 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
      - Patches is used for monkey patching gnome shell behavior which simply
        doesn't fit Ribbon Shell.
 
-     - topbar adds the workspace name to the topbar and styles it.
+     - topbar adds the workspace name and layout buttons to the panel.
+
+     - sidebar turns the panel vertical and adds the Map and cards.
 
      - gestures is responsible for 3-finger swiping (only works in wayland).
 
@@ -78,6 +81,7 @@ export default class RibbonShell extends Extension {
     Workspace,
     Tiling,
     Topbar,
+    Sidebar,
     App,
     Grab,
   ];

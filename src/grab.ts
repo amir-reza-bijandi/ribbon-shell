@@ -276,7 +276,7 @@ export class MoveGrab {
     const rowZoneMargin = 250 + halfGap;
 
     let target: DndTarget | null = null;
-    const tilingHeight = space.height - Main.layoutManager.panelBox.height;
+    const tilingHeight = space.height;
 
     const fakeClone: CloneBox = {
       targetX: null!,
@@ -323,7 +323,7 @@ export class MoveGrab {
           marginB: columnZoneMarginViz,
           space,
           actorParams: {
-            y: Main.layoutManager.panelBox.height,
+            y: 0,
             height: tilingHeight,
           },
         };

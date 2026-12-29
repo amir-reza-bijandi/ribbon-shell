@@ -5,11 +5,6 @@ NOTE: please update `./config/users.css` with any new styles added here.
   background-color: rgba(0, 0, 0, 0);
 }
 
-.topbar-transparent-background {
-  background-color: rgba(0, 0, 0, 0.35);
-  box-shadow: none;
-}
-
 .space-workspace-indicator {
   padding: 0 10px 0 0;
   background-color: transparent;
@@ -71,4 +66,192 @@ NOTE: please update `./config/users.css` with any new styles added here.
 .ribbon-shell-window-position-bar {
   border: 0; /* disable border to calm it down a bit */
   border-radius: 1px;
+}
+
+/* Sidebar: GNOME's panel turned vertical. */
+#panel.ribbon-shell-sidebar {
+  height: auto;
+  background-color: #131316;
+  color: #f2f2f3;
+}
+
+.ribbon-shell-sidebar .ribbon-shell-card,
+.ribbon-shell-sidebar #panelRight,
+.ribbon-shell-sidebar #panelLeft {
+  background-color: rgba(255, 255, 255, 0.07);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+  border-radius: 16px;
+}
+
+#panel.ribbon-shell-sidebar #panelRight,
+#panel.ribbon-shell-sidebar #panelLeft {
+  padding: 4px;
+  spacing: 2px;
+}
+
+#panel.ribbon-shell-sidebar .panel-button {
+  -natural-hpadding: 6px;
+  -minimum-hpadding: 4px;
+  min-height: 28px;
+  margin: 0;
+}
+
+#panel.ribbon-shell-sidebar.ribbon-shell-collapsed .panel-button {
+  -natural-hpadding: 2px;
+  -minimum-hpadding: 2px;
+  padding: 4px 0;
+}
+
+.ribbon-shell-collapsed .space-workspace-indicator StLabel {
+  max-width: 36px;
+}
+
+#panel.ribbon-shell-sidebar .panel-button.ribbon-shell-card {
+  border-width: 1px;
+  box-shadow: none;
+}
+
+.ribbon-shell-clock {
+  padding: 10px 8px;
+  spacing: 4px;
+}
+
+.ribbon-shell-clock-time {
+  font-size: 22px;
+  font-weight: 300;
+}
+
+.ribbon-shell-clock-date {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-clock {
+  padding: 8px 2px;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-clock-time {
+  font-size: 15px;
+  font-weight: 600;
+  text-align: center;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-clock-date {
+  font-size: 11px;
+  text-align: center;
+}
+
+.ribbon-shell-map {
+  padding: 6px;
+}
+
+.ribbon-shell-map-list {
+  spacing: 4px;
+}
+
+.ribbon-shell-map-row {
+  border-radius: 12px;
+  padding: 2px;
+}
+
+.ribbon-shell-map-row:hover {
+  background-color: rgba(255, 255, 255, 0.05);
+}
+
+.ribbon-shell-map-row:active {
+  background-color: rgba(255, 255, 255, 0.1);
+}
+
+.ribbon-shell-map-window {
+  width: 34px;
+  height: 34px;
+  margin: 3px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+}
+
+.ribbon-shell-collapsed .ribbon-shell-map {
+  padding: 6px 2px;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-map-window {
+  width: 28px;
+  height: 28px;
+  margin: 2px 0;
+}
+
+.ribbon-shell-map-window:hover {
+  background-color: rgba(255, 255, 255, 0.14);
+}
+
+.ribbon-shell-map-window:focus {
+  background-color: rgba(255, 255, 255, 0.2);
+  border-color: -st-accent-color;
+}
+
+.ribbon-shell-map-window.floating {
+  border-color: transparent;
+}
+
+.ribbon-shell-map-add {
+  border-color: transparent;
+}
+
+.ribbon-shell-map-dot {
+  width: 4px;
+  height: 4px;
+  margin: 18px;
+  border-radius: 999px;
+  background-color: rgba(255, 255, 255, 0.25);
+}
+
+.ribbon-shell-collapsed .ribbon-shell-map-dot {
+  margin: 12px 0;
+}
+
+.ribbon-shell-media,
+.ribbon-shell-notifications {
+  padding: 8px;
+}
+
+.ribbon-shell-media,
+.ribbon-shell-media-header,
+.ribbon-shell-notifications-box {
+  spacing: 8px;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-notifications {
+  padding: 8px 2px;
+}
+
+.ribbon-shell-collapsed .ribbon-shell-notifications-box {
+  spacing: 2px;
+}
+
+.ribbon-shell-media-cover {
+  border-radius: 8px;
+}
+
+.ribbon-shell-media-controls {
+  spacing: 12px;
+}
+
+.ribbon-shell-card-title {
+  font-weight: 600;
+  font-size: 13px;
+}
+
+.ribbon-shell-card-subtitle {
+  font-size: 12px;
+  opacity: 0.7;
+}
+
+.ribbon-shell-icon-button {
+  padding: 6px;
+  border-radius: 999px;
+}
+
+.ribbon-shell-icon-button:hover,
+.ribbon-shell-icon-button:focus {
+  background-color: rgba(255, 255, 255, 0.14);
 }

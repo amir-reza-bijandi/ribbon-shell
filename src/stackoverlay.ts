@@ -193,9 +193,8 @@ export class StackOverlay {
     // overlay.opacity = 100;
 
     this.monitor = monitor;
-    const panelBox = Main.layoutManager.panelBox;
-    overlay.y = monitor.y + panelBox.height + Settings.prefs.vertical_margin;
-    overlay.height = this.monitor.height - panelBox.height - Settings.prefs.vertical_margin;
+    overlay.y = monitor.y + Settings.prefs.vertical_margin;
+    overlay.height = this.monitor.height - Settings.prefs.vertical_margin;
     overlay.width = Tiling.stack_margin;
 
     this.signals = new Utils.Signals();
@@ -247,6 +246,13 @@ export class StackOverlay {
     );
   }
 
+  /** Left edge of the usable screen: right of the Sidebar when it shows here. */
+  get leftEdge() {
+    const { primaryMonitor, panelBox } = Main.layoutManager;
+    const covered = this.monitor === primaryMonitor && panelBox.visible;
+    return this.monitor.x + (covered ? panelBox.width : 0);
+  }
+
   /**
    * Returns true if pointer x position is at monitor edge.
    * @returns Boolean
@@ -255,7 +261,7 @@ export class StackOverlay {
     const [x] = global.get_pointer();
     switch (this._direction) {
       case Meta.MotionDirection.LEFT:
-        if (x >= this.monitor.x && x <= this.monitor.x + 2) {
+        if (x >= this.leftEdge && x <= this.leftEdge + 2) {
           return true;
         }
         break;
@@ -320,7 +326,7 @@ export class StackOverlay {
           let x!: number;
           switch (this._direction) {
             case Meta.MotionDirection.LEFT:
-              x = this.monitor.x + offset;
+              x = this.leftEdge + offset;
               break;
             case Meta.MotionDirection.RIGHT:
               x = this.monitor.x + this.monitor.width - offset;
@@ -406,7 +412,7 @@ export class StackOverlay {
     if (this._direction === Meta.MotionDirection.RIGHT) {
       x = monitor.x + monitor.width - scaleWidth;
     } else {
-      x = monitor.x;
+      x = this.leftEdge;
     }
 
     // calculate y position - center of mouse
@@ -441,8 +447,7 @@ export class StackOverlay {
     if (!metaWindow) return;
 
     const overlay = this.overlay;
-    overlay.y =
-      this.monitor.y + Main.layoutManager.panelBox.height + Settings.prefs.vertical_margin;
+    overlay.y = this.monitor.y + Settings.prefs.vertical_margin;
 
     // Assume the resize edge is at least this big (empirically found..)
     const minResizeEdge = 8;
@@ -453,10 +458,11 @@ export class StackOverlay {
 
       if (!neighbour) return bail(); // Should normally have a neighbour. Bail!
 
-      let width = neighbour.clone.targetX + space.targetX - minResizeEdge;
+      const inset = this.leftEdge - this.monitor.x;
+      let width = neighbour.clone.targetX + space.targetX - inset - minResizeEdge;
       if (space.isPlaceable(metaWindow) || Utils.is_wayland_compositor())
         width = Math.min(width, 1);
-      overlay.x = this.monitor.x;
+      overlay.x = this.leftEdge;
       overlay.width = Math.max(width, 1);
       Utils.actor_raise(overlay, neighbour.get_compositor_private());
     } else {

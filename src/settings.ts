@@ -67,7 +67,6 @@ export interface Prefs {
   open_window_position_option_up: boolean;
   open_window_position_option_start: boolean;
   open_window_position_option_end: boolean;
-  disable_topbar_styling: boolean;
   show_workspace_indicator: boolean;
   show_window_position_bar: boolean;
   show_focus_mode_icon: boolean;
@@ -128,7 +127,6 @@ export function enable(extension: { getSettings(schema?: string): Gio.Settings }
     'show-focus-mode-icon',
     'show-open-position-icon',
     'topbar-mouse-scroll-enable',
-    'disable-topbar-styling',
     'default-focus-mode',
     'gesture-enabled',
     'gesture-horizontal-fingers',

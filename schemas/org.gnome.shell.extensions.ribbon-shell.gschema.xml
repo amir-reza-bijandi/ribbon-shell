@@ -688,9 +688,9 @@
         <default>false</default>
     </key>
 
-    <key type="b" name="disable-topbar-styling">
+    <key type="b" name="sidebar-collapsed">
         <default>false</default>
-        <summary>Disables all topbar styling by PaperWM</summary>
+        <summary>Show the sidebar as a narrow column of icons</summary>
     </key>
 
     <key type="b" name="show-workspace-indicator">
@@ -699,7 +699,7 @@
     </key>
 
     <key type="b" name="show-window-position-bar">
-        <default>true</default>
+        <default>false</default>
         <summary>Show the window position bar in the topbar</summary>
     </key>
 
