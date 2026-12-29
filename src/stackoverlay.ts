@@ -60,7 +60,7 @@ export function disable() {
 
 /**
  * Checks for multiple monitors and if so, then enables multimonitor
- * support in PaperWM.
+ * support in Ribbon Shell.
  */
 export function multimonitorSupport() {
   // if only one monitor, return
@@ -102,16 +102,16 @@ export function enableMultimonitorSupport() {
     }
 
     // Let Mutter establish focus when switching from a pointer poll.
-    // Forcing PaperWM's selected window here can leave input focus stale.
+    // Forcing Ribbon Shell's selected window here can leave input focus stale.
     space?.activate(false, false);
   });
-  console.debug('paperwm multimonitor support is ENABLED');
+  console.debug('Ribbon Shell multimonitor support is ENABLED');
 }
 
 export function disableMultimonitorSupport() {
   pointerWatch?.remove();
   pointerWatch = null;
-  console.debug('paperwm multimonitor support is DISABLED');
+  console.debug('Ribbon Shell multimonitor support is DISABLED');
 }
 
 export function createAppIcon(metaWindow: Meta.Window, size: number) {

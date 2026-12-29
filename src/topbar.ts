@@ -468,7 +468,7 @@ const BaseIcon = GObject.registerClass(
     }
 
     /**
-     * Returns a nicely formatted keybind string from PaperWM
+     * Returns a nicely formatted keybind string from Ribbon Shell
      * @param {String} key
      */
     getKeybindString(key: string) {

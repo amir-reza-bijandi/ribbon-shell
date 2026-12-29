@@ -52,18 +52,18 @@ export class Minimap extends Array<CloneContainer[]> {
     this.monitor = monitor;
     const actor = new St.Widget({
       name: 'minimap',
-      style_class: 'paperwm-minimap switcher-list',
+      style_class: 'ribbon-shell-minimap switcher-list',
     });
     this.actor = actor;
     actor.height = space.height * 0.2;
 
     const highlight = new St.Widget({
       name: 'minimap-selection',
-      style_class: 'paperwm-minimap-selection item-box',
+      style_class: 'ribbon-shell-minimap-selection item-box',
     });
     highlight.add_style_pseudo_class('selected');
     this.highlight = highlight;
-    const label = new St.Label({ style_class: 'paperwm-minimap-label' });
+    const label = new St.Label({ style_class: 'ribbon-shell-minimap-label' });
     label.clutter_text.ellipsize = Pango.EllipsizeMode.END;
     this.label = label;
 

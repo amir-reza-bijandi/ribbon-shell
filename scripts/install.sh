@@ -2,7 +2,7 @@
 set -euo pipefail
 
 ROOT_DIR="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/.." && pwd)"
-EXT_UUID="ribbonwm@arb"
+EXT_UUID="ribbon-shell@arb"
 DIST_DIR="${ROOT_DIR}/dist/${EXT_UUID}"
 TARGET_BASE="${XDG_DATA_HOME:-${HOME}/.local/share}/gnome-shell/extensions"
 TARGET_DIR="${TARGET_BASE}/${EXT_UUID}"
@@ -13,12 +13,12 @@ usage() {
   cat <<'USAGE'
 Usage: scripts/install.sh [--link | --stage-only | --help]
 
-Builds RibbonWM into dist/ribbonwm@arb/ and installs it into
-${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/ribbonwm@arb.
+Builds Ribbon Shell into dist/ribbon-shell@arb/ and installs it into
+${XDG_DATA_HOME:-$HOME/.local/share}/gnome-shell/extensions/ribbon-shell@arb.
 
 Options:
-  --link        Symlink dist/ribbonwm@arb/ into the GNOME Shell extensions directory
-  --stage-only  Build and stage dist/ribbonwm@arb/ without installing
+  --link        Symlink dist/ribbon-shell@arb/ into the GNOME Shell extensions directory
+  --stage-only  Build and stage dist/ribbon-shell@arb/ without installing
   -h, --help    Show this help message
 USAGE
 }

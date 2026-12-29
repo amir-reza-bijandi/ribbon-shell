@@ -48,7 +48,7 @@ const Seat = (
 ).get_default_seat();
 const display = global.display;
 
-const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.paperwm.keybindings';
+const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.ribbon-shell.keybindings';
 
 let keybindSettings: Gio.Settings;
 export function enable(extension: { getSettings(schema?: string): Gio.Settings }) {
@@ -73,8 +73,8 @@ export function enable(extension: { getSettings(schema?: string): Gio.Settings }
       const numConflicts = Settings.conflictKeyChanged(settings, key);
       if ((numConflicts as unknown as number) > 0) {
         Main.notifyError(
-          `PaperWM: overriding '${key}' keybind`,
-          `this Gnome Keybind will be restored when PaperWM is disabled`,
+          `Ribbon Shell: overriding '${key}' keybind`,
+          `this Gnome Keybind will be restored when Ribbon Shell is disabled`,
         );
       }
     });
@@ -581,7 +581,7 @@ export function bindkey(
     let message: string | undefined;
     const boundAction = keycomboMap[keycombo];
     if (boundAction) {
-      message = `${keystr} already bound to paperwm action: ${boundAction.name}`;
+      message = `${keystr} already bound to Ribbon Shell action: ${boundAction.name}`;
     } else {
       const boundId = getBoundActionId(keystr);
       if (boundId !== Meta.KeyBindingAction.NONE) {
@@ -602,7 +602,7 @@ export function bindkey(
     }
 
     Main.notifyError(
-      'PaperWM (user.js): Could not enable keybinding',
+      'Ribbon Shell (user.js): Could not enable keybinding',
       `Tried to bind ${keystr} to ${actionName}\n${message}`,
     );
   }

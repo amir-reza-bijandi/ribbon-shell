@@ -53,7 +53,7 @@ declare module '@girs/meta-18/meta-18' {
       _fullscreen_lock?: boolean;
       _fullscreen_above?: boolean | null;
       _last_layout_frame?: Mtk.Rectangle;
-      _paperwmUnmanaging?: boolean;
+      _ribbonShellUnmanaging?: boolean;
 
       // a callback returning nothing is accepted too
       foreach_transient(func: (window: Window) => void): void;

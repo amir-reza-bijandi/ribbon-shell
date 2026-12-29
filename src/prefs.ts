@@ -14,7 +14,7 @@ import './winpropsPane.js';
 import type { KeybindingsPane } from './prefsKeybinding.js';
 import type { Winprop, WinpropsPane } from './winpropsPane.js';
 
-export default class PaperWMPrefs extends ExtensionPreferences {
+export default class RibbonShellPrefs extends ExtensionPreferences {
   async fillPreferencesWindow(window: Adw.PreferencesWindow) {
     const provider = new Gtk.CssProvider();
     provider.load_from_path(`${this.path}/resources/prefs.css`);
@@ -534,7 +534,7 @@ class SettingsWidget {
         Distribution: ${GLib.get_os_info('NAME') ?? 'UNKNOWN'} ${GLib.get_os_info('VERSION') ?? ''}
         GNOME Shell: ${this._getGnomeVersion()}\
         ${this._getLastDisplayServer()}
-        PaperWM version: ${this.extension.metadata['version-name'] ?? 'UNKNOWN'}\
+        Ribbon Shell version: ${this.extension.metadata['version-name'] ?? 'UNKNOWN'}\
         ${this._getExtensions()}
         `
       .split('\n')

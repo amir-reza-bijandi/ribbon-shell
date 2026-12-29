@@ -3,7 +3,7 @@ import { cpSync, globSync, mkdirSync, rmSync } from 'node:fs';
 import { join } from 'node:path';
 import { build } from 'esbuild';
 
-const OUT_DIR = join('dist', 'ribbonwm@arb');
+const OUT_DIR = join('dist', 'ribbon-shell@arb');
 
 rmSync(OUT_DIR, { recursive: true, force: true });
 mkdirSync(OUT_DIR, { recursive: true });

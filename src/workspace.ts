@@ -6,8 +6,8 @@ import * as Lib from './lib.js';
 /**
  * Workspace related utility functions used by other modules.
  */
-const WORKSPACE_LIST_KEY = 'org.gnome.shell.extensions.paperwm.workspacelist';
-const WORKSPACE_KEY = 'org.gnome.shell.extensions.paperwm.workspace';
+const WORKSPACE_LIST_KEY = 'org.gnome.shell.extensions.ribbon-shell.workspacelist';
+const WORKSPACE_KEY = 'org.gnome.shell.extensions.ribbon-shell.workspace';
 
 export class WorkspaceSettings {
   declare workspaceSettingsCache: Record<string, Gio.Settings>;
@@ -75,7 +75,7 @@ export class WorkspaceSettings {
     if (!this.workspaceSettingsCache[uuid]) {
       const settings = new Gio.Settings({
         settings_schema: this.getSchemaSource().lookup(WORKSPACE_KEY, true)!,
-        path: `/org/gnome/shell/extensions/paperwm/workspaces/${uuid}/`,
+        path: `/org/gnome/shell/extensions/ribbon-shell/workspaces/${uuid}/`,
       });
       this.workspaceSettingsCache[uuid] = settings;
     }

@@ -45,7 +45,7 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
        to create custom new window handlers.
 
      - Patches is used for monkey patching gnome shell behavior which simply
-       doesn't fit paperwm.
+       doesn't fit Ribbon Shell.
 
      - topbar adds the workspace name to the topbar and styles it.
 
@@ -53,18 +53,18 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
      Notes of ordering:
         - several modules import settings, so settings should be before them;
-          - settings.js should not depend on other paperwm modules;
+          - settings.js should not depend on other Ribbon Shell modules;
         - Settings should be before Patches (for reverse order disable);
  */
 
 interface ExtensionModule {
-  enable?(extension: PaperWM): void;
+  enable?(extension: RibbonShell): void;
   disable?(): void;
   /** workspace.ts has no enable/disable, only this class */
   WorkspaceSettings?: unknown;
 }
 
-export default class PaperWM extends Extension {
+export default class RibbonShell extends Extension {
   modules: ExtensionModule[] = [
     Utils,
     Settings,
@@ -85,7 +85,7 @@ export default class PaperWM extends Extension {
   #userStylesheet: Gio.File | null = null;
 
   enable() {
-    console.log(`#PaperWM enabled`);
+    console.log(`#Ribbon Shell enabled`);
     this.enableUserConfig();
     this.enableUserStylesheet();
 
@@ -98,7 +98,7 @@ export default class PaperWM extends Extension {
   }
 
   disable() {
-    console.log('#PaperWM disabled');
+    console.log('#Ribbon Shell disabled');
     this.prepareForDisable();
     [...this.modules].reverse().forEach((m) => {
       if (m['disable']) {
@@ -110,19 +110,19 @@ export default class PaperWM extends Extension {
   }
 
   /**
-   * Prepares PaperWM for disable across modules.
+   * Prepares Ribbon Shell for disable across modules.
    */
   prepareForDisable() {
     /**
      * Finish any navigation (e.g. workspace switch view).
-     * Can put PaperWM in a breakable state of lock/disable
+     * Can put Ribbon Shell in a breakable state of lock/disable
      * while navigating.
      */
     Navigator.finishNavigation();
   }
 
   getConfigDir() {
-    return Gio.file_new_for_path(`${GLib.get_user_config_dir()}/paperwm`);
+    return Gio.file_new_for_path(`${GLib.get_user_config_dir()}/ribbon-shell`);
   }
 
   configDirExists() {
@@ -154,7 +154,7 @@ export default class PaperWM extends Extension {
       const metadata = this.dir.get_child('metadata.json');
       metadata.copy(configDir.get_child('metadata.json'), Gio.FileCopyFlags.OVERWRITE, null, null);
     } catch (error) {
-      console.error('PaperWM', `could not update user config metadata.json: ${error}`);
+      console.error('Ribbon Shell', `could not update user config metadata.json: ${error}`);
     }
 
     if (!this.hasUserStyleFile()) {
@@ -162,7 +162,7 @@ export default class PaperWM extends Extension {
         const user = this.dir.get_child('config/user.css');
         user.copy(configDir.get_child('user.css'), Gio.FileCopyFlags.NONE, null, null);
       } catch (error) {
-        console.error('PaperWM', `could not update user config metadata.json: ${error}`);
+        console.error('Ribbon Shell', `could not update user config metadata.json: ${error}`);
       }
     }
   }
@@ -181,10 +181,10 @@ export default class PaperWM extends Extension {
         this.installConfig();
 
         const configDir = this.getConfigDir().get_path();
-        Main.notify('PaperWM', `Created user configuration folder: ${configDir}`);
+        Main.notify('Ribbon Shell', `Created user configuration folder: ${configDir}`);
       } catch (e) {
         Main.notifyError(
-          'PaperWM',
+          'Ribbon Shell',
           `Failed create user configuration folder: ${(e as Error).message}`,
         );
       }
@@ -211,7 +211,7 @@ export default class PaperWM extends Extension {
   }
 
   /**
-   * Reloads user.css styles (if user.css present in ~/.config/paperwm).
+   * Reloads user.css styles (if user.css present in ~/.config/ribbon-shell).
    */
   enableUserStylesheet() {
     this.#userStylesheet = this.getConfigDir().get_child('user.css');
@@ -222,7 +222,7 @@ export default class PaperWM extends Extension {
   }
 
   /**
-   * Unloads user.css styles (if user.css present in ~/.config/paperwm).
+   * Unloads user.css styles (if user.css present in ~/.config/ribbon-shell).
    */
   disableUserStylesheet() {
     const themeContext = St.ThemeContext.get_for_stage(global.stage);

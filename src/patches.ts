@@ -97,7 +97,7 @@ interface WindowIconPrivate {
 
 /**
   Some of Gnome Shell's default behavior is really sub-optimal when using
-  paperWM. Other features are simply not possible to implement without monkey
+  Ribbon Shell. Other features are simply not possible to implement without monkey
   patching. This is a collection of monkey patches and preferences which works
   around these problems and facilitates new features.
  */
@@ -179,7 +179,7 @@ export function registerOverridePrototype(
   const exists = (obj?.prototype as Record<string, unknown> | undefined)?.[name];
   if (!exists) {
     console.warn(
-      `#PaperWM: attempt to override prototype for '${name}' failed: is null or undefined`,
+      `#Ribbon Shell: attempt to override prototype for '${name}' failed: is null or undefined`,
     );
   }
 
@@ -231,8 +231,8 @@ export function enableOverride(obj: object, name: string) {
 }
 
 /**
- * Sets up PaperWM overrides (needed for operations).  These overrides are registered and restored
- * on PaperWM disable.
+ * Sets up Ribbon Shell overrides (needed for operations).  These overrides are registered and restored
+ * on Ribbon Shell disable.
  */
 export function setupOverrides(this: void) {
   registerOverridePrototype(
@@ -265,14 +265,14 @@ export function setupOverrides(this: void) {
         return;
       }
 
-      // if using PaperWM workspace switch animation, just do complete here
+      // if using Ribbon Shell workspace switch animation, just do complete here
       if (!Tiling.spaces.space_defaultAnimation) {
         onComplete();
         reset();
         return;
       }
 
-      // if switching to a paperwm space that is already shown on a monitor
+      // if switching to a Ribbon Shell space that is already shown on a monitor
       // from / to are workspace indices
       const toSpace = Tiling.spaces.spaceOfIndex(_to);
 
@@ -343,7 +343,7 @@ export function setupOverrides(this: void) {
 
   /**
    * Used on overview layout.  UnalignedLayoutStrategy is not exported in Gnome 45, and hence
-   * we need to override this function and call PaperWM customised UnalignedLayoutStrategy found
+   * we need to override this function and call Ribbon Shell customised UnalignedLayoutStrategy found
    * in overlayout.js.
    */
   registerOverridePrototype(
@@ -548,7 +548,7 @@ export function setupOverrides(this: void) {
       let size: number;
       const scaleFactor = St.ThemeContext.get_for_stage(global.stage).scale_factor;
       const scale = Settings.prefs.window_switcher_preview_scale;
-      // scale size based on PaperWM's minimap-scale
+      // scale size based on Ribbon Shell's minimap-scale
       if (scale > 0) {
         size = Math.round(this.monitor.height * scale);
       } else {
@@ -634,9 +634,9 @@ export function disableOverrides() {
 
 /**
  * Saves the original setting value (boolean) to restore on disable.
- * We save a backup of the user's setting to PaperWM settings (schema)
+ * We save a backup of the user's setting to Ribbon Shell settings (schema)
  * for safety (in case gnome terminates etc.).  This ensures original
- * user settings will be restored on next PaperWM disable.
+ * user settings will be restored on next Ribbon Shell disable.
  * @param key
  */
 const runtimeDisables: (() => void)[] = [];
@@ -649,11 +649,11 @@ export function saveRuntimeDisable(
     const origValue = schemaSettings.get_boolean(key);
     schemaSettings.set_boolean(key, disableValue);
 
-    // save a backup copy to PaperWM settings (for restore)
+    // save a backup copy to Ribbon Shell settings (for restore)
     const pkey = `restore-${key}`;
 
     /**
-     * Now if paperwm settings has restore values, it means
+     * Now if Ribbon Shell settings has restore values, it means
      * that they weren't previously restore properly (since on
      * successful restore we clear the values).
      */
@@ -661,7 +661,7 @@ export function saveRuntimeDisable(
       gsettings.set_string(pkey, origValue.toString());
     }
 
-    // we want to restore from PaperWM back settings (safer)
+    // we want to restore from Ribbon Shell back settings (safer)
     const restore = () => {
       const value = gsettings.get_string(pkey);
       // if value is empty, do nothing
@@ -683,9 +683,9 @@ export function saveRuntimeDisable(
 }
 
 /**
- * PaperWM disables certain behaviours during runtime.
- * The user original settings are saved to PaperWM's settings (schema) for restoring
- * purposes (we save to PaperWM's setting just in gnome terminates before PaperWM can
+ * Ribbon Shell disables certain behaviours during runtime.
+ * The user original settings are saved to Ribbon Shell's settings (schema) for restoring
+ * purposes (we save to Ribbon Shell's setting just in gnome terminates before Ribbon Shell can
  * restore the original user settings).  These settings are then restored on disable().
  */
 export function setupRuntimeDisables() {
@@ -696,7 +696,7 @@ export function setupRuntimeDisables() {
 
 /**
  * Restores the runtime settings that were disabled when
- * PaperWM was enabled.
+ * Ribbon Shell was enabled.
  */
 export function restoreRuntimeDisables() {
   if (Main.sessionMode.isLocked) {
@@ -763,8 +763,8 @@ export function _checkWorkspaces(this: WorkspaceTracker) {
 
     if (created > 0) {
       Main.notify(
-        `PaperWM (created ${created} workspaces)`,
-        `PaperWM requires a minimum of ${minimum} workspaces for you monitor configuration.`,
+        `Ribbon Shell (created ${created} workspaces)`,
+        `Ribbon Shell requires a minimum of ${minimum} workspaces for you monitor configuration.`,
       );
     }
 

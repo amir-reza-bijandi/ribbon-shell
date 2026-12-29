@@ -85,7 +85,7 @@ export function enable(extension: Extension) {
           return Clutter.EVENT_PROPAGATE;
         }
 
-        // PaperWM behaviour
+        // Ribbon Shell behaviour
         time = event.get_time();
         natural = touchpadSettings.get_boolean('natural-scroll') ? 1 : -1;
         direction = undefined;

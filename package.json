@@ -1,16 +1,16 @@
 {
-  "name": "ribbonwm",
+  "name": "ribbon-shell",
   "version": "0.1.0",
   "description": "Scrollable tiling for GNOME Shell with a vertical sidebar panel and workspace map. A fork of PaperWM.",
   "license": "GPL-3.0-or-later",
   "author": "Amir Reza Bijandi",
-  "homepage": "https://github.com/amir-reza-bijandi/gnome-ribbonwm#readme",
+  "homepage": "https://github.com/amir-reza-bijandi/ribbon-shell#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/amir-reza-bijandi/gnome-ribbonwm.git"
+    "url": "git+https://github.com/amir-reza-bijandi/ribbon-shell.git"
   },
   "bugs": {
-    "url": "https://github.com/amir-reza-bijandi/gnome-ribbonwm/issues"
+    "url": "https://github.com/amir-reza-bijandi/ribbon-shell/issues"
   },
   "type": "module",
   "private": true,

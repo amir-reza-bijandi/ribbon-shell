@@ -1,8 +1,8 @@
 {
-  "uuid": "ribbonwm@arb",
-  "name": "RibbonWM",
+  "uuid": "ribbon-shell@arb",
+  "name": "Ribbon Shell",
   "description": "Scrollable tiling window manager with a vertical sidebar panel and a map of every workspace. A fork of PaperWM.",
   "shell-version": ["50"],
-  "settings-schema": "org.gnome.shell.extensions.ribbonwm",
-  "url": "https://github.com/amir-reza-bijandi/gnome-ribbonwm"
+  "settings-schema": "org.gnome.shell.extensions.ribbon-shell",
+  "url": "https://github.com/amir-reza-bijandi/ribbon-shell"
 }

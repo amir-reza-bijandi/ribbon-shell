@@ -19,7 +19,7 @@ type Section = keyof typeof sections;
 
 const _ = (s: string) => s;
 
-const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.paperwm.keybindings';
+const KEYBINDINGS_KEY = 'org.gnome.shell.extensions.ribbon-shell.keybindings';
 
 const sections = {
   windows: 'Windows',

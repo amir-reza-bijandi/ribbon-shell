@@ -55,20 +55,20 @@ NOTE: please update `./config/users.css` with any new styles added here.
   icon-size: 16px;
 }
 
-.paperwm-minimap-selection {
+.ribbon-shell-minimap-selection {
   border-radius: 8px;
 }
 
-.paperwm-clone-shade {
+.ribbon-shell-clone-shade {
   background-color: rgba(0, 0, 0, 0.7);
   border-radius: 7px 7px 0px 0px;
 }
 
-.paperwm-window-position-bar-backdrop {
+.ribbon-shell-window-position-bar-backdrop {
   background-color: rgba(0, 0, 0, 0.35);
 }
 
-.paperwm-window-position-bar {
+.ribbon-shell-window-position-bar {
   border: 0; /* disable border to calm it down a bit */
   border-radius: 1px;
 }

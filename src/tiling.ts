@@ -100,7 +100,7 @@ const sizeSlack = 30;
 export const PreviewMode = { NONE: 0, STACK: 1, SEQUENTIAL: 2 }; // export
 export let inPreview = PreviewMode.NONE; // export
 
-// DEFAULT mode is normal/original PaperWM window focus behaviour
+// DEFAULT mode is normal/original Ribbon Shell window focus behaviour
 export const FocusModes = { DEFAULT: 0, CENTER: 1, EDGE: 2 }; // export
 
 export const CycleWindowSizesDirection = { FORWARD: 0, BACKWARDS: 1 };
@@ -444,7 +444,7 @@ export class Space extends Array<Meta.Window[]> {
 
     const selection = new St.Widget({
       name: 'selection',
-      style_class: 'paperwm-selection tile-preview',
+      style_class: 'ribbon-shell-selection tile-preview',
     });
     this.selection = selection;
     // initial state is shown (unless border-size is 0)
@@ -483,7 +483,7 @@ export class Space extends Array<Meta.Window[]> {
 
     this.windowPositionBarBackdrop = new St.Widget({
       name: 'windowPositionBarBackdrop',
-      style_class: 'paperwm-window-position-bar-backdrop',
+      style_class: 'ribbon-shell-window-position-bar-backdrop',
       reactive: true,
     });
     signals.connect(
@@ -495,7 +495,7 @@ export class Space extends Array<Meta.Window[]> {
     );
     this.windowPositionBar = new St.Widget({
       name: 'windowPositionBar',
-      style_class: 'paperwm-window-position-bar tile-preview',
+      style_class: 'ribbon-shell-window-position-bar tile-preview',
     });
     this.windowPositionBar.hide(); // default on empty space
     Utils.actor_raise(this.windowPositionBar);
@@ -620,14 +620,14 @@ export class Space extends Array<Meta.Window[]> {
    * setting animation on workspaceSwitch.
    * @param {Boolean} animate
    */
-  activate(defaultAnimation = true, paperwmAnimation = false) {
+  activate(defaultAnimation = true, ribbonShellAnimation = false) {
     spaces.space_defaultAnimation = defaultAnimation;
-    spaces.space_paperwmAnimation = paperwmAnimation;
+    spaces.space_ribbonShellAnimation = ribbonShellAnimation;
 
     this.workspace.activate(global.get_current_time());
 
     spaces.space_defaultAnimation = true;
-    spaces.space_paperwmAnimation = false; // switch to default
+    spaces.space_ribbonShellAnimation = false; // switch to default
   }
 
   /**
@@ -638,10 +638,10 @@ export class Space extends Array<Meta.Window[]> {
   activateWithFocus(
     metaWindow: Meta.Window | null | undefined,
     defaultAnimation = true,
-    paperwmAnimation = false,
+    ribbonShellAnimation = false,
   ) {
     spaces.space_defaultAnimation = defaultAnimation;
-    spaces.space_paperwmAnimation = paperwmAnimation;
+    spaces.space_ribbonShellAnimation = ribbonShellAnimation;
 
     if (metaWindow) {
       this.workspace.activate_with_focus(metaWindow, global.get_current_time());
@@ -649,7 +649,7 @@ export class Space extends Array<Meta.Window[]> {
       this.workspace.activate(global.get_current_time());
     }
     spaces.space_defaultAnimation = true;
-    spaces.space_paperwmAnimation = false; // switch to default
+    spaces.space_ribbonShellAnimation = false; // switch to default
   }
 
   show() {
@@ -1577,7 +1577,7 @@ export class Space extends Array<Meta.Window[]> {
 
       // Guard against races with window teardown: an unmanaging window
       // can crash mutter in meta_window_update_monitor().
-      if (w._paperwmUnmanaging) return;
+      if (w._ribbonShellUnmanaging) return;
 
       const placeable = this.isPlaceable(w);
       if (placeable) this.visible.push(w);
@@ -1711,7 +1711,7 @@ export class Space extends Array<Meta.Window[]> {
     if (Settings.prefs.selection_border_size <= 0) {
       return;
     }
-    this.selection.set_style_class_name('paperwm-selection tile-preview');
+    this.selection.set_style_class_name('ribbon-shell-selection tile-preview');
   }
 
   setSelectionActive() {
@@ -2444,7 +2444,7 @@ border-radius: ${borderWidth}px;
 
   destroy() {
     this.getWindows().forEach((w) => {
-      removePaperWMFlags(w);
+      removeRibbonShellFlags(w);
     });
     this.signals.destroy();
     this.signals = null!;
@@ -2489,7 +2489,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
   declare stack: Space[];
   declare spaceContainer: Clutter.Actor;
   declare space_defaultAnimation: boolean;
-  declare space_paperwmAnimation: boolean;
+  declare space_ribbonShellAnimation: boolean;
   declare overrideSettings: Gio.Settings;
   declare onlyOnPrimary: boolean;
   declare monitors: Map<Monitor, Space>;
@@ -2511,7 +2511,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     spaceContainer.hide();
     this.spaceContainer = spaceContainer;
     this.space_defaultAnimation = true;
-    this.space_paperwmAnimation = false;
+    this.space_ribbonShellAnimation = false;
 
     backgroundGroup.add_child(this.spaceContainer);
 
@@ -2570,7 +2570,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     // Clone and hook up existing windows
     display.get_tab_list(Meta.TabList.NORMAL_ALL, null).forEach((w) => {
       // remove flags
-      removePaperWMFlags(w);
+      removeRibbonShellFlags(w);
 
       registerWindow(w);
       // Fixup allocations on reload
@@ -2925,7 +2925,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     if (
       this.lteSpacesThanMonitors((s, m) =>
         Main.notify(
-          `PaperWM (cannot move workspace)`,
+          `Ribbon Shell (cannot move workspace)`,
           `You need at least ${m + 1} workspaces to complete this operation.`,
         ),
       )
@@ -2982,7 +2982,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     if (
       this.lteSpacesThanMonitors((s, m) =>
         Main.notify(
-          `PaperWM (cannot swap workspaces)`,
+          `Ribbon Shell (cannot swap workspaces)`,
           `You need at least ${m + 1} workspaces to complete this operation.`,
         ),
       )
@@ -3094,7 +3094,7 @@ export const Spaces = class Spaces extends Map<Meta.Workspace, Space> {
     this.setMonitors(monitor, toSpace, true);
 
     this.forEach((s) => s.setSpaceTopbarElementsVisible());
-    const doAnimate = animate || this.space_paperwmAnimation;
+    const doAnimate = animate || this.space_ribbonShellAnimation;
     this.animateToSpace(toSpace, fromSpace, doAnimate);
 
     // Update panel to handle target workspace
@@ -3812,7 +3812,7 @@ export function registerWindow(metaWindow: Meta.Window) {
   clone.add_child(cloneActor);
 
   // create shade
-  const shade = new St.Widget({ style_class: 'paperwm-clone-shade' });
+  const shade = new St.Widget({ style_class: 'ribbon-shell-clone-shade' });
   // default opacity
   clone.add_child(shade);
   Utils.actor_raise(shade);
@@ -3910,7 +3910,7 @@ export function registerWindow(metaWindow: Meta.Window) {
         // The window may be unmanaging by the time this timeout
         // fires (e.g. closed during a workspace switch); calling
         // into mutter on it can segfault.
-        if (metaWindow._paperwmUnmanaging || metaWindow.get_compositor_private() === null) {
+        if (metaWindow._ribbonShellUnmanaging || metaWindow.get_compositor_private() === null) {
           done(timeout);
           return false; // stop the timeout
         }
@@ -3933,7 +3933,7 @@ export function registerWindow(metaWindow: Meta.Window) {
   // so async callbacks can skip it instead of crashing in mutter
   // (meta_window_update_monitor() dereferences torn-down state).
   signals.connect(metaWindow, 'unmanaging', (mw: Meta.Window) => {
-    mw._paperwmUnmanaging = true;
+    mw._ribbonShellUnmanaging = true;
   });
   signals.connect(actor, 'destroy', destroyHandler);
   return true;
@@ -3991,7 +3991,7 @@ export function destroyHandler(actor: Meta.WindowActor) {
  * Removes resize, position, and other flags.  Used during cleanup etc.
  * @param {Meta.Window} metaWindow
  */
-export function removePaperWMFlags(w: Meta.Window) {
+export function removeRibbonShellFlags(w: Meta.Window) {
   delete w._targetWidth;
   delete w._targetHeight;
   delete w._resizeHandlerAdded;
@@ -4043,7 +4043,7 @@ export function resizeHandler(metaWindow: Meta.Window) {
 
   // Reached asynchronously (Meta.LaterType.RESIZE); the window may have
   // started unmanaging in the meantime.
-  if (metaWindow._paperwmUnmanaging || metaWindow.get_compositor_private() === null) {
+  if (metaWindow._ribbonShellUnmanaging || metaWindow.get_compositor_private() === null) {
     return;
   }
 
@@ -4178,7 +4178,7 @@ export function saveFullscreenFrame(metaWindow: Meta.Window, tiled?: boolean) {
 }
 
 /**
- * Saves current state for controlled restarts of PaperWM.
+ * Saves current state for controlled restarts of Ribbon Shell.
  */
 class SaveState {
   declare prevMonitors: Map<string, number>;
@@ -4461,7 +4461,7 @@ export function insertWindow(metaWindow: Meta.Window, options: InsertWindowOptio
     const newspace = spaces.spaceOfIndex(overwriteSpace);
     if (!newspace) {
       Main.notify(
-        `PaperWM [winprop]: cannot open window on workspace ${overwriteSpace} (index)`,
+        `Ribbon Shell [winprop]: cannot open window on workspace ${overwriteSpace} (index)`,
         `"${metaWindow?.title}" cannot be opened on workspace with index ${overwriteSpace} 
 (workspace not found). Opening on current workspace instead.`,
       );
