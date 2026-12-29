@@ -1,18 +1,18 @@
 # Ribbon Shell
 
-Scrollable tiling for GNOME Shell 50 (Wayland), with GNOME's panel turned into a vertical sidebar that maps every workspace.
+Scrollable tiling for GNOME Shell 50 (Wayland), with a sidebar that maps every workspace.
 
 Ribbon Shell is a fork of [PaperWM](https://github.com/paperwm/PaperWM), rewritten in TypeScript. The sidebar is inspired by the [Pond](https://github.com/bflycomputer/pond-interface) desktop.
 
 ## Features
 
 - **Scrollable tiling**: windows sit side by side on an endless strip per workspace; nothing gets squeezed when a new one opens.
-- **Sidebar**: the GNOME panel on the left edge of the primary monitor. Indicators from other extensions, quick settings and the calendar keep working, and their menus open to the right.
+- **Sidebar**: a column on the left edge of the primary monitor, below the top panel. It takes the panel's color and joins it with rounded corners, so the panel and your panel extensions stay as they are.
 - **Map**: one row per workspace and one icon per window, in strip order.
   - Click an icon to focus its window, or a row to switch workspaces.
   - Drag an icon to reorder it, or drop it on another row to move the window there.
   - The `+` on an empty row switches to that workspace and opens the app grid.
-- **Cards**: clock, now playing (MPRIS) and notification count.
+- **Cards**: now playing (MPRIS) and notification count.
 - **Collapsible**: the button at the bottom shrinks the sidebar to an icon rail.
 
 ## Requirements
@@ -29,11 +29,10 @@ pnpm install
 pnpm run install-ext
 ```
 
-Log out and back in so GNOME Shell discovers the extension, then disable PaperWM and any other panel extension before enabling Ribbon Shell:
+Log out and back in so GNOME Shell discovers the extension, then disable PaperWM before enabling Ribbon Shell:
 
 ```bash
 gnome-extensions disable paperwm@paperwm.github.com
-gnome-extensions disable dash-to-panel@jderose9.github.com
 gnome-extensions enable ribbon-shell@arb
 ```
 
@@ -65,7 +64,7 @@ User overrides live in `~/.config/ribbon-shell/`: `user.css` for styling and `us
 ## Limitations
 
 - The sidebar is shown on the primary monitor only.
-- The window position bar is off by default.
+- The sidebar follows the panel's color, so a fully transparent panel gives a transparent sidebar.
 
 ## Development
 

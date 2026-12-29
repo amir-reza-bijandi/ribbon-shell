@@ -1,6 +1,6 @@
 # Ribbon Shell (`ribbon-shell@arb`)
 
-GNOME Shell 50 (Wayland) scrollable tiling extension with a vertical Sidebar panel (UUID `ribbon-shell@arb`, author `arb`, license `GPL-3.0-or-later`). A TypeScript fork of PaperWM; `upstream` is `paperwm/PaperWM`.
+GNOME Shell 50 (Wayland) scrollable tiling extension with a Sidebar (UUID `ribbon-shell@arb`, author `arb`, license `GPL-3.0-or-later`). A TypeScript fork of PaperWM; `upstream` is `paperwm/PaperWM`.
 
 ## Reference Docs
 
@@ -23,13 +23,13 @@ Verify Shell UI in an isolated session (`pnpm run dev:session`, or `gnome-shell 
 - **Modules stay separate**: `build.mjs` emits one ESM file per source file, because the tiling modules import each other cyclically and reassign exported bindings in `enable()`/`disable()`. Do not bundle them.
 - **Shell vs. preferences**: `prefs.ts`, `prefsKeybinding.ts`, `winpropsPane.ts` and `settings.ts` (shared) load in the GTK4/Adwaita preferences process. Keep `Gtk`/`Adw` imports out of Shell modules and `St`/`Clutter`/`Meta` out of preferences.
 - **Pure logic**: keep `src/sidebar/model.ts` and `src/lib.ts` free of `gi://*` and `resource://*` imports so Vitest runs them under Node.
-- **The Sidebar is GNOME's own panel** (`src/sidebar/panel.ts`), so third-party indicators keep working. Add to the panel; do not replace it with a separate actor.
+- **The Sidebar is separate chrome** (`src/sidebar/frame.ts`) that reads the panel's color. Never move, restyle or add indicators to the top panel: users run other panel extensions.
 - **Disable restores stock state**: every override, reparented actor and signal added in `enable()` is undone in `disable()`.
 
 ## GNOME Shell 50 Constraints
 
-- Override vfuncs through `InjectionManager`.
-- `St.BoxLayout` accepts only a `Clutter.BoxLayout` subclass as its layout manager (see `TrayLayout`).
+- `addChrome` rejects `affectsInputRegion`; unknown parameters throw at enable.
+- `Clutter.Actor` has no `parent` property: detect reparenting through `style-changed` or `notify::mapped`.
 
 ## Agent skills
 

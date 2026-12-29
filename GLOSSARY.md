@@ -9,7 +9,7 @@ The extension as a whole.
 _Avoid_: RibbonWM, PaperWM (except for the upstream project)
 
 **Sidebar**:
-GNOME's panel turned vertical on the left edge of the primary monitor, with its **Cards**, the **Map** and the indicators.
+The column on the left edge of the primary monitor, below the top panel, holding the **Map** and the **Cards**.
 _Avoid_: Top bar, dock, taskbar
 
 **Map**:
@@ -30,7 +30,7 @@ One position on the **Strip**, holding one or more stacked windows.
 The per-workspace tiling state in code; a workspace and its **Strip**.
 
 **Card**:
-A boxed section of the **Sidebar**: clock, media, notifications.
+A boxed section of the **Sidebar**: media, notifications.
 
 **Collapsed**:
 The narrow, icon-only form of the **Sidebar**.
