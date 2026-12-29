@@ -193,8 +193,9 @@ export class StackOverlay {
     // overlay.opacity = 100;
 
     this.monitor = monitor;
-    overlay.y = monitor.y + Settings.prefs.vertical_margin;
-    overlay.height = this.monitor.height - Settings.prefs.vertical_margin;
+    const panelBox = Main.layoutManager.panelBox;
+    overlay.y = monitor.y + panelBox.height + Settings.prefs.vertical_margin;
+    overlay.height = this.monitor.height - panelBox.height - Settings.prefs.vertical_margin;
     overlay.width = Tiling.stack_margin;
 
     this.signals = new Utils.Signals();
@@ -248,9 +249,7 @@ export class StackOverlay {
 
   /** Left edge of the usable screen: right of the Sidebar when it shows here. */
   get leftEdge() {
-    const { primaryMonitor, panelBox } = Main.layoutManager;
-    const covered = this.monitor === primaryMonitor && panelBox.visible;
-    return this.monitor.x + (covered ? panelBox.width : 0);
+    return Main.layoutManager.getWorkAreaForMonitor(this.monitor.index).x;
   }
 
   /**
@@ -447,7 +446,8 @@ export class StackOverlay {
     if (!metaWindow) return;
 
     const overlay = this.overlay;
-    overlay.y = this.monitor.y + Settings.prefs.vertical_margin;
+    overlay.y =
+      this.monitor.y + Main.layoutManager.panelBox.height + Settings.prefs.vertical_margin;
 
     // Assume the resize edge is at least this big (empirically found..)
     const minResizeEdge = 8;

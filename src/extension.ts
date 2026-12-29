@@ -50,7 +50,7 @@ import { Extension } from 'resource:///org/gnome/shell/extensions/extension.js';
 
      - topbar adds the workspace name and layout buttons to the panel.
 
-     - sidebar turns the panel vertical and adds the Map and cards.
+     - sidebar adds the Map and cards along the left edge, below the panel.
 
      - gestures is responsible for 3-finger swiping (only works in wayland).
 

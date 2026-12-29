@@ -1,7 +1,5 @@
 import Clutter from 'gi://Clutter';
 import Gio from 'gi://Gio';
-import GLib from 'gi://GLib';
-import GnomeDesktop from 'gi://GnomeDesktop';
 import Pango from 'gi://Pango';
 import type Shell from 'gi://Shell';
 import St from 'gi://St';
@@ -28,49 +26,6 @@ function iconButton(icon: string, name: string, onClick: () => void) {
 
 interface PlayerApp {
   app?: Shell.App | null;
-}
-
-/** Clock face for the date menu button: time and date, stacked when collapsed. */
-export class Clock {
-  readonly actor: St.BoxLayout;
-  private readonly time = label('ribbon-shell-clock-time');
-  private readonly date = label('ribbon-shell-clock-date');
-  private readonly wallClock = new GnomeDesktop.WallClock();
-  private readonly settings = new Gio.Settings({ schema_id: 'org.gnome.desktop.interface' });
-  private collapsed = false;
-
-  constructor() {
-    this.actor = new St.BoxLayout({ style_class: 'ribbon-shell-clock', x_expand: true });
-    this.actor.add_child(this.time);
-    this.actor.add_child(this.date);
-    this.wallClock.connectObject('notify::clock', () => this.update(), this);
-    this.settings.connectObject('changed::clock-format', () => this.update(), this);
-  }
-
-  setCollapsed(collapsed: boolean) {
-    this.collapsed = collapsed;
-    this.actor.orientation = collapsed
-      ? Clutter.Orientation.VERTICAL
-      : Clutter.Orientation.HORIZONTAL;
-    this.date.x_expand = !collapsed;
-    this.date.x_align = collapsed ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.END;
-    this.time.x_align = collapsed ? Clutter.ActorAlign.CENTER : Clutter.ActorAlign.START;
-    this.update();
-  }
-
-  destroy() {
-    this.wallClock.disconnectObject(this);
-    this.settings.disconnectObject(this);
-    this.actor.destroy();
-  }
-
-  private update() {
-    const now = GLib.DateTime.new_now_local();
-    const twelveHour = this.settings.get_string('clock-format') === '12h';
-    const hours = twelveHour ? '%I' : '%H';
-    this.time.text = now.format(this.collapsed ? `${hours}\n%M` : `${hours}:%M`) ?? '';
-    this.date.text = now.format(this.collapsed ? '%a\n%-d' : '%a %-d') ?? '';
-  }
 }
 
 /** The playing track, shown only while an MPRIS player can play. */

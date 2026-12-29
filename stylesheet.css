@@ -5,6 +5,11 @@ NOTE: please update `./config/users.css` with any new styles added here.
   background-color: rgba(0, 0, 0, 0);
 }
 
+.topbar-transparent-background {
+  background-color: rgba(0, 0, 0, 0.35);
+  box-shadow: none;
+}
+
 .space-workspace-indicator {
   padding: 0 10px 0 0;
   background-color: transparent;
@@ -68,77 +73,18 @@ NOTE: please update `./config/users.css` with any new styles added here.
   border-radius: 1px;
 }
 
-/* Sidebar: GNOME's panel turned vertical. */
-#panel.ribbon-shell-sidebar {
-  height: auto;
-  background-color: #131316;
+/* Sidebar. Its background follows the top panel's and is set from code. */
+.ribbon-shell-sidebar {
+  padding: 6px;
+  spacing: 6px;
   color: #f2f2f3;
+  transition-duration: 250ms;
 }
 
-.ribbon-shell-sidebar .ribbon-shell-card,
-.ribbon-shell-sidebar #panelRight,
-.ribbon-shell-sidebar #panelLeft {
+.ribbon-shell-card {
   background-color: rgba(255, 255, 255, 0.07);
   border: 1px solid rgba(255, 255, 255, 0.06);
   border-radius: 16px;
-}
-
-#panel.ribbon-shell-sidebar #panelRight,
-#panel.ribbon-shell-sidebar #panelLeft {
-  padding: 4px;
-  spacing: 2px;
-}
-
-#panel.ribbon-shell-sidebar .panel-button {
-  -natural-hpadding: 6px;
-  -minimum-hpadding: 4px;
-  min-height: 28px;
-  margin: 0;
-}
-
-#panel.ribbon-shell-sidebar.ribbon-shell-collapsed .panel-button {
-  -natural-hpadding: 2px;
-  -minimum-hpadding: 2px;
-  padding: 4px 0;
-}
-
-.ribbon-shell-collapsed .space-workspace-indicator StLabel {
-  max-width: 36px;
-}
-
-#panel.ribbon-shell-sidebar .panel-button.ribbon-shell-card {
-  border-width: 1px;
-  box-shadow: none;
-}
-
-.ribbon-shell-clock {
-  padding: 10px 8px;
-  spacing: 4px;
-}
-
-.ribbon-shell-clock-time {
-  font-size: 22px;
-  font-weight: 300;
-}
-
-.ribbon-shell-clock-date {
-  font-size: 12px;
-  opacity: 0.7;
-}
-
-.ribbon-shell-collapsed .ribbon-shell-clock {
-  padding: 8px 2px;
-}
-
-.ribbon-shell-collapsed .ribbon-shell-clock-time {
-  font-size: 15px;
-  font-weight: 600;
-  text-align: center;
-}
-
-.ribbon-shell-collapsed .ribbon-shell-clock-date {
-  font-size: 11px;
-  text-align: center;
 }
 
 .ribbon-shell-map {

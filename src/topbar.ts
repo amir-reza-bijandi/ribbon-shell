@@ -91,6 +91,7 @@ export function enable(extension: Extension) {
   fixWorkspaceIndicator();
   fixFocusModeIcon();
   fixOpenPositionIcon();
+  fixStyle();
 
   screenSignals.push(
     workspaceManager.connect_after(
@@ -107,10 +108,23 @@ export function enable(extension: Extension) {
 
   signals.connect(
     gsettings,
+    'changed::disable-topbar-styling',
+    (_settings: Gio.Settings, _key: string) => {
+      if (Settings.prefs.disable_topbar_styling) {
+        removeStyles();
+      } else {
+        fixStyle();
+      }
+    },
+  );
+
+  signals.connect(
+    gsettings,
     'changed::show-window-position-bar',
     (_settings: Gio.Settings, _key: string) => {
       const spaces = Tiling.spaces;
       spaces.forEach((s) => s.showPositionBarChanged());
+      fixStyle();
     },
   );
 
@@ -148,6 +162,13 @@ export function enable(extension: Extension) {
   signals.connect(Main.panel, 'scroll-event', (_actor: Clutter.Actor, event: Clutter.Event) => {
     topBarScrollAction(event);
   });
+
+  /**
+   * Set clear-style when hiding overview.
+   */
+  signals.connect(Main.overview, 'hiding', () => {
+    fixStyle();
+  });
 }
 
 export function disable() {
@@ -161,6 +182,8 @@ export function disable() {
   menu.destroy();
   menu = null!;
   Main.panel.statusArea.activities!.show();
+  // remove PaperWM style classes names for Main.panel
+  removeStyles();
 
   screenSignals.forEach((id) => workspaceManager.disconnect(id));
   screenSignals = [];
@@ -778,7 +801,6 @@ export const WorkspaceMenu = GObject.registerClass(
     declare label: St.Label;
     declare signals: Utils.Signals;
     declare entry: PopupMenuEntry;
-    declare spaceName: string;
     declare _prefItem: popupMenu.PopupImageMenuItem;
     declare state: string;
     declare selected?: unknown;
@@ -790,9 +812,12 @@ export const WorkspaceMenu = GObject.registerClass(
 
       this.name = 'workspace-button';
 
+      const scale = display.get_monitor_scale(Main.layoutManager.primaryIndex);
       this.label = new St.Label({
-        x_align: Clutter.ActorAlign.CENTER,
         y_align: Clutter.ActorAlign.CENTER,
+        // Avoid moving the menu on short names
+        // TODO: update on scale changes
+        min_width: 60 * scale,
       });
 
       this.setName(Meta.prefs_get_workspace_name(workspaceManager.get_active_workspace_index()));
@@ -800,7 +825,6 @@ export const WorkspaceMenu = GObject.registerClass(
       this.add_child(this.label);
 
       this.signals = new Utils.Signals();
-      this.signals.connect(gsettings, 'changed::sidebar-collapsed', () => this.updateLabel());
 
       this.signals.connect(
         global.window_manager,
@@ -810,7 +834,7 @@ export const WorkspaceMenu = GObject.registerClass(
 
       this.menu.addMenuItem(new popupMenu.PopupSeparatorMenuItem('Workspace Settings'));
 
-      this.entry = new PopupMenuEntry(this.spaceName);
+      this.entry = new PopupMenuEntry(this.label.text);
       this.menu.addMenuItem(this.entry);
       const changed = () => {
         const name = this.entry.label.text;
@@ -841,9 +865,7 @@ export const WorkspaceMenu = GObject.registerClass(
       this._prefItem.connect('activate', () => {
         this.menu.close(true as unknown as number);
         const wi = workspaceManager.get_active_workspace_index();
-        const temp_file = Gio.File.new_for_path(GLib.get_tmp_dir()).get_child(
-          'ribbon-shell.workspace',
-        );
+        const temp_file = Gio.File.new_for_path(GLib.get_tmp_dir()).get_child('paperwm.workspace');
         temp_file.replace_contents(
           wi.toString(),
           null,
@@ -952,17 +974,7 @@ export const WorkspaceMenu = GObject.registerClass(
     }
 
     setName(name: string) {
-      this.spaceName = name;
-      this.updateLabel();
-    }
-
-    /** A name does not fit the collapsed Sidebar; show the workspace number there. */
-    updateLabel() {
-      const index =
-        Tiling.spaces?.selectedSpace?.index ?? workspaceManager.get_active_workspace_index();
-      this.label.text = gsettings.get_boolean('sidebar-collapsed')
-        ? `${index + 1}`
-        : this.spaceName;
+      this.label.text = name;
     }
   },
 );
@@ -981,6 +993,42 @@ export function panelMonitor() {
  */
 export function panelSpace() {
   return Tiling?.spaces?.monitors?.get(panelMonitor()!);
+}
+
+export function setNoBackgroundStyle() {
+  if (Settings.prefs.disable_topbar_styling) {
+    return;
+  }
+
+  removeStyles();
+  Main.panel.add_style_class_name('background-clear');
+}
+
+export function setTransparentStyle() {
+  if (Settings.prefs.disable_topbar_styling) {
+    return;
+  }
+
+  removeStyles();
+  Main.panel.add_style_class_name('topbar-transparent-background');
+}
+
+export function removeStyles() {
+  ['background-clear', 'topbar-transparent-background'].forEach((s) => {
+    Main.panel.remove_style_class_name(s);
+  });
+}
+
+/**
+ * Applies correct style based on whether we use the windowPositionBar or not.
+ */
+export function fixStyle() {
+  const space = panelSpace();
+  if (Settings.prefs.show_window_position_bar && (space?.showPositionBar ?? true)) {
+    setNoBackgroundStyle();
+  } else {
+    setTransparentStyle();
+  }
 }
 
 export function fixTopBar() {
